@@ -21,10 +21,8 @@ spring:
   mongodb:
     uri: ${SPRING_DATA_MONGODB_URI}
     database: live_stream_db
-  data:
-    mongodb:
-      representation:
-        uuid: standard
+    representation:
+      uuid: standard
 
 eureka:
   instance:
