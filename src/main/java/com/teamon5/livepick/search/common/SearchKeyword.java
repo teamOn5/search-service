@@ -5,10 +5,12 @@ import com.msa.common.core.error.CommonErrorCode;
 import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-public record SearchKeyword(List<String> words) {
+public record SearchKeyword(List<String> words, Map<String, List<String>> related) {
 
   private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
 
@@ -23,15 +25,29 @@ public record SearchKeyword(List<String> words) {
     if (words.isEmpty()) {
       throw new BusinessException(CommonErrorCode.INVALID_INPUT, "검색어를 입력해 주세요.");
     }
-    return new SearchKeyword(words);
+    return new SearchKeyword(words, Map.of());
+  }
+
+  public SearchKeyword expand(SynonymDictionary dictionary) {
+    return new SearchKeyword(words, dictionary.relatedTo(words));
+  }
+
+  // 단어마다 정규식 하나를 만든다. 원래 단어와 연관어 중 하나만 맞으면 되고, 단어끼리는 모두 맞아야 한다.
+  public List<String> regexes() {
+    return words.stream()
+        .map(word -> Stream.concat(
+                Stream.of(word), related.getOrDefault(word, List.of()).stream())
+            .map(SearchKeyword::regex)
+            .distinct()
+            .collect(Collectors.joining("|")))
+        .toList();
   }
 
   // 글자 사이 공백을 허용해 "원피스"로 "원 피스"도 찾는다.
-  public List<String> regexes() {
-    return words.stream()
-        .map(word -> word.codePoints()
-            .mapToObj(codePoint -> Pattern.quote(Character.toString(codePoint)))
-            .collect(Collectors.joining("\\s*")))
-        .toList();
+  private static String regex(String term) {
+    return SPACES.matcher(term).replaceAll("")
+        .codePoints()
+        .mapToObj(codePoint -> Pattern.quote(Character.toString(codePoint)))
+        .collect(Collectors.joining("\\s*"));
   }
 }

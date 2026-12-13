@@ -1,0 +1,12 @@
+search:
+  synonyms:
+    - keyword: 분홍
+      related: [핑크, 분홍색, 분홍 마우스, 공주공주]
+    - keyword: 핑크
+      related: [분홍, 분홍색]
+    - keyword: 분홍색
+      related: [분홍, 핑크]
+    - keyword: 원피스
+      related: [드레스]
+    - keyword: 드레스
+      related: [원피스]
