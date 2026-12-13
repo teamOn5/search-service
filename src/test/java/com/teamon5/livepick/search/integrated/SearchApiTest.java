@@ -94,6 +94,30 @@ class SearchApiTest {
   }
 
   @Test
+  void 연관어로_찾고_중복_없이_기존_정렬과_페이지를_유지한다() throws Exception {
+    saveLive(LIVE_ID, "핑크 드레스", "RUNNING", false);
+    saveShop(1L, "분홍 핑크 상점", "ACTIVE");
+    saveShop(2L, "핑크창고", "ACTIVE");
+    saveShop(3L, "공주 공주", "ACTIVE");
+    saveShop(4L, "파랑상점", "ACTIVE");
+    saveShop(5L, "핑크대기", "PENDING");
+
+    mockMvc.perform(get("/api/v1/search").param("keyword", "분홍").param("size", "2"))
+        .andExpect(jsonPath("$.data.lives.totalElements").value(1))
+        .andExpect(jsonPath("$.data.shops.totalElements").value(3))
+        .andExpect(jsonPath("$.data.shops.content[0].shopUuid").value("shop-3"))
+        .andExpect(jsonPath("$.data.shops.content[1].shopUuid").value("shop-2"));
+    mockMvc.perform(get("/api/v1/search")
+            .param("keyword", "분홍").param("size", "2").param("page", "1"))
+        .andExpect(jsonPath("$.data.shops.content.length()").value(1))
+        .andExpect(jsonPath("$.data.shops.content[0].shopUuid").value("shop-1"));
+    mockMvc.perform(get("/api/v1/search").param("keyword", "원피스"))
+        .andExpect(jsonPath("$.data.lives.totalElements").value(1));
+    mockMvc.perform(get("/api/v1/search").param("keyword", "분홍 상점").param("type", "SHOP"))
+        .andExpect(jsonPath("$.data.shops.totalElements").value(1));
+  }
+
+  @Test
   void 잘못된_요청은_400() throws Exception {
     mockMvc.perform(get("/api/v1/search")).andExpect(status().isBadRequest());
     mockMvc.perform(get("/api/v1/search").param("keyword", "#"))
