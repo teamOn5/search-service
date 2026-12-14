@@ -1,0 +1,23 @@
+networks:
+  spharos:
+    external: true
+
+services:
+  search-service:
+    container_name: app-search-service-dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8200:8080"
+    networks:
+      - spharos
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:+UseG1GC
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
+      - EUREKA_INSTANCE_IP_ADDRESS=${DEV_HOST_IP:-127.0.0.1}
+      - EUREKA_INSTANCE_NON_SECURE_PORT=8200
+    restart: always

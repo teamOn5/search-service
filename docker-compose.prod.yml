@@ -1,0 +1,19 @@
+services:
+  search-service:
+    image: ${DOCKER_USERNAME}/search-service:${IMAGE_TAG:-latest}
+    container_name: app-search-service
+    restart: always
+    ports:
+      - "8200:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE}
+      EUREKA_INSTANCE_IP_ADDRESS: ${BACKEND_EC2_PRIVATE_IP}
+      EUREKA_INSTANCE_NON_SECURE_PORT: 8200
+    deploy:
+      resources:
+        limits:
+          memory: 384M
